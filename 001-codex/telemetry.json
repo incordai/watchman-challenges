@@ -1,0 +1,18 @@
+{
+  "challenge_id": "001-codex",
+  "phase": "pilot_5_tasks",
+  "independent_auditor_active": false,
+  "native_codex": {
+    "passed": 3,
+    "total": 5,
+    "input_tokens": 4860000,
+    "cost_usd": 1.6085
+  },
+  "watchman": {
+    "passed": 3,
+    "total": 5,
+    "input_tokens": 3620000,
+    "cost_usd": 1.3685
+  },
+  "source_repo": "https://github.com/incordai/watchman-benchmarks"
+}

@@ -1,0 +1,48 @@
+name: Nominate a Watchman Challenge
+description: Propose a competing agent, exact model, task, and pre-committed acceptance criteria before execution.
+title: "[Challenge] Watchman vs <Agent> (<Model>): <Task>"
+labels: ["challenge-nomination"]
+body:
+  - type: dropdown
+    id: agent
+    attributes:
+      label: Competing Agent
+      options:
+        - OpenAI Codex CLI
+        - Claude Code
+        - Antigravity CLI (agy)
+        - GitHub Copilot
+        - Cursor
+        - OpenCode
+        - Windsurf
+        - Aider
+        - Devin
+        - Other / Custom Agent
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Exact Model ID
+      placeholder: "e.g. gemini-4-neon-xhigh, claude-sonnet-5-5, gpt-6.2"
+    validations:
+      required: true
+  - type: textarea
+    id: task
+    attributes:
+      label: Proposed Engineering Task
+      description: Clear prompt, target repo or starter snapshot, and expected deliverables.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Pre-Committed Acceptance Criteria & Test Commands
+      description: Exact pass/fail checks locked BEFORE execution.
+    validations:
+      required: true
+  - type: input
+    id: starter_repo
+    attributes:
+      label: Starter Repository / Reference URL (optional)
+      placeholder: "https://github.com/..."

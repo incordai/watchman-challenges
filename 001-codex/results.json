@@ -1,0 +1,30 @@
+{
+  "challenge_id": "001-codex",
+  "title": "Watchman vs OpenAI Codex",
+  "status": "pilot_completed",
+  "outcome": "tie_watchman_efficiency",
+  "youtube_id": null,
+  "same_model": true,
+  "independent_auditor_active": false,
+  "metrics": {
+    "tasks_total": 5,
+    "native_codex": {
+      "passed": 3,
+      "pass_rate": 0.6,
+      "input_tokens": 4860000,
+      "cost_usd": 1.6085
+    },
+    "watchman": {
+      "passed": 3,
+      "pass_rate": 0.6,
+      "input_tokens": 3620000,
+      "cost_usd": 1.3685
+    },
+    "delta": {
+      "pass_rate_delta": 0.0,
+      "input_tokens_pct": -25.6,
+      "cost_usd_pct": -14.9
+    }
+  },
+  "disclosure": "Reported five-task pilot results. Independent auditor was inactive during this comparison."
+}

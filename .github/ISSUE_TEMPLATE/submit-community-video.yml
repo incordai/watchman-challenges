@@ -1,0 +1,43 @@
+name: Submit Community Comparison Video
+description: Submit your own recorded head-to-head video and reproducible logs comparing Watchman vs any coding agent (wins, ties, and losses welcomed).
+title: "[Community Video] Watchman vs <Agent> — <Outcome>"
+labels: ["community-video"]
+body:
+  - type: input
+    id: agent_model
+    attributes:
+      label: Competing Agent & Exact Model ID
+      placeholder: "e.g. Claude Code + claude-sonnet-5-5 vs Watchman + claude-sonnet-5-5"
+    validations:
+      required: true
+  - type: dropdown
+    id: outcome
+    attributes:
+      label: Observed Outcome (Losses Welcomed!)
+      options:
+        - Watchman Won
+        - Tie (Equal Pass Rate)
+        - Competitor Won (Watchman Lost)
+    validations:
+      required: true
+  - type: input
+    id: video_url
+    attributes:
+      label: Recorded Video URL (YouTube / Loom / X)
+      placeholder: "https://youtube.com/watch?v=..."
+    validations:
+      required: true
+  - type: input
+    id: evidence_url
+    attributes:
+      label: Public Repository / Raw Logs / Telemetry URL
+      placeholder: "https://github.com/..."
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Run Summary, Tokens/Cost & Findings
+      description: Share task description, acceptance test results, token/cost telemetry, and honest takeaways.
+    validations:
+      required: true
