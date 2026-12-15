@@ -266,6 +266,80 @@ def detect_watchman_components() -> list[str]:
     return found
 
 
+def discover_cli_models(role: str, home_dir: Path | None = None) -> list[str]:
+    """
+    Fetch the latest live models directly from the installed CLI on this machine
+    (zero hardcoded stale model lists):
+      - `antigravity`: parses live `agy models` output
+      - `codex` / `watchman`: reads live `~/.codex/models_cache.json` + `~/.codex/config.toml`
+      - `claude-code`: reads `~/.claude/settings.json` configured model
+    """
+    home = home_dir or Path.home()
+    found: list[str] = []
+
+    def add(slug: str) -> None:
+        s = slug.strip()
+        if s and s not in found:
+            found.append(s)
+
+    if role == "antigravity":
+        if shutil.which("agy") or shutil.which("agy.exe"):
+            try:
+                cmd = resolve_executable_command(["agy", "models"])
+                out = subprocess.check_output(cmd, stderr=subprocess.STDOUT, timeout=10, text=True)
+                for raw in out.splitlines():
+                    ln = raw.strip()
+                    if not ln or ln.lower().startswith("fetching") or ln.startswith("Usage"):
+                        continue
+                    slug = ln.split("\t")[0].split()[0]
+                    if re.match(r"^[a-zA-Z0-9][a-zA-Z0-9._:/-]{2,64}$", slug):
+                        add(slug)
+            except Exception:
+                pass
+        return found[:25]
+
+    if role in ("codex", "watchman"):
+        cache_path = home / ".codex" / "models_cache.json"
+        if cache_path.exists():
+            try:
+                data = json.loads(cache_path.read_text(encoding="utf-8", errors="ignore"))
+                models = data.get("models") if isinstance(data, dict) else []
+                if isinstance(models, list):
+                    ranked = sorted(
+                        [m for m in models if isinstance(m, dict) and m.get("slug")],
+                        key=lambda m: int(m.get("priority", 999) or 999),
+                    )
+                    for m in ranked:
+                        vis = str(m.get("visibility", "list"))
+                        if vis in ("list", ""):
+                            add(str(m["slug"]))
+            except Exception:
+                pass
+        cfg_path = home / ".codex" / "config.toml"
+        if cfg_path.exists():
+            try:
+                txt = cfg_path.read_text(encoding="utf-8", errors="ignore")
+                m = re.search(r'^\s*model\s*=\s*"([^"]+)"', txt, re.MULTILINE)
+                if m:
+                    add(m.group(1))
+            except Exception:
+                pass
+        return found[:25]
+
+    if role == "claude-code":
+        settings = home / ".claude" / "settings.json"
+        if settings.exists():
+            try:
+                data = json.loads(settings.read_text(encoding="utf-8", errors="ignore"))
+                if isinstance(data, dict) and isinstance(data.get("model"), str):
+                    add(data["model"])
+            except Exception:
+                pass
+        return found[:25]
+
+    return found
+
+
 def detect_cli_version(role: str) -> tuple[str, str]:
     mapping = {
         "codex": ("codex", ["codex", "--version"]),
@@ -886,11 +960,14 @@ async def run_connect(args: argparse.Namespace) -> int:
     cli_name, cli_version = detect_cli_version(args.role)
     clean_ok, clean_checks = audit_clean_native_environment()
     wm_components = detect_watchman_components() if args.role == "watchman" else []
+    live_models = discover_cli_models(args.role)
 
-    print(f"[ARENA] Connecting outbound to {args.server} for match {args.match} (role={args.role})")
+    print(f"[ARENA] Connecting outbound to {args.server} for match {args.match} (role={args.role})", flush=True)
+    if live_models:
+        print(f"[ARENA] Live CLI models discovered ({len(live_models)}): {', '.join(live_models[:6])}", flush=True)
     if args.role != "watchman":
         status_str = "CLEAN NATIVE VERIFIED" if clean_ok else "WARNING: WATCHMAN HOOKS DETECTED"
-        print(f"[ARENA] Attestation: {status_str} ({'; '.join(clean_checks)})")
+        print(f"[ARENA] Attestation: {status_str} ({'; '.join(clean_checks)})", flush=True)
 
     async with websockets.connect(url, max_size=1024 * 1024) as ws:
         attestation = {
@@ -899,10 +976,11 @@ async def run_connect(args: argparse.Namespace) -> int:
             "arch": platform.machine().lower(),
             "cli_name": cli_name,
             "cli_version": cli_version,
-            "model_id": args.model or "",
+            "model_id": args.model or (live_models[0] if live_models else ""),
             "clean_native_verified": clean_ok if args.role != "watchman" else False,
             "clean_checks": clean_checks,
             "watchman_components": wm_components,
+            "available_models": live_models,
         }
         await ws.send(json.dumps({"t": "hello", "attestation": attestation}))
         print("[ARENA] Paired & attested! Waiting for synchronized START from https://incord.ai/challenges/#live-arena ...")

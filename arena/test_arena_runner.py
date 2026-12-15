@@ -7,6 +7,7 @@ from watchman_arena import (
     TokenMetrics,
     audit_clean_native_environment,
     diff_workspace_snapshots,
+    discover_cli_models,
     parse_provider_event_line,
     parse_provider_usage_line,
     parse_test_counts,
@@ -157,6 +158,25 @@ class ArenaRunnerTests(unittest.TestCase):
         self.assertEqual(lines, 1)
         self.assertEqual(sec, 1)
         self.assertFalse(intact)
+
+    def test_live_cli_model_discovery_reads_codex_cache(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            (home / ".codex").mkdir()
+            (home / ".codex" / "models_cache.json").write_text(
+                json.dumps(
+                    {
+                        "models": [
+                            {"slug": "gpt-6.2-sol", "priority": 2, "visibility": "list"},
+                            {"slug": "gpt-6.3-astra", "priority": 1, "visibility": "list"},
+                            {"slug": "hidden-model", "priority": 0, "visibility": "hidden"},
+                        ]
+                    }
+                ),
+                encoding="utf-8",
+            )
+            models = discover_cli_models("codex", home_dir=home)
+            self.assertEqual(models, ["gpt-6.3-astra", "gpt-6.2-sol"])
 
     def test_secret_redaction_and_ws_url(self) -> None:
         self.assertIn("[REDACTED]", redact_line("using key sk-abcdefghijklmnop12345678"))
