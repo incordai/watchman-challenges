@@ -49,6 +49,18 @@ Every challenge folder follows the identical reproducible layout:
 
 ---
 
+## Live 2-Machine Cloud-Relayed Arena (`arena/watchman_arena.py`)
+
+Want to run **Watchman on Machine A** and **untouched Native Codex / Claude Code on Machine B** with zero cross-contamination and live split-screen terminals on [incord.ai/challenges/#live-arena](https://incord.ai/challenges/#live-arena)?
+
+See [`arena/README.md`](./arena/README.md) and [`arena/watchman_arena.py`](./arena/watchman_arena.py):
+
+- Outbound WSS pairing keys (zero open ports, zero API keys sent to Incord).
+- Automatic Clean-Native environment attestation (`CLEAN NATIVE VERIFIED · 0 Watchman hooks/MCP`).
+- Live provider-reported token/USD streaming + deterministic 3-tier winner & code-quality judging.
+
+---
+
 ## Challenge Us or Submit Your Own Video
 
 - **Nominate a task, agent, and model:** [Open a Challenge Nomination Issue](https://github.com/incordai/watchman-challenges/issues/new?template=nominate-challenge.yml) or use the composer at [incord.ai/challenges/#challenge-us](https://incord.ai/challenges/#challenge-us).
